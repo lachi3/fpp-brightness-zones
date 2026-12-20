@@ -1,0 +1,189 @@
+{
+    "paths": {
+        "/BrightnessZones": {
+            "get": {
+                "summary": "Read every level",
+                "description": "Master and every zone: brightness, target, whether it is fading, the effective output percentage and how many channels it controls.",
+                "responses": {
+                    "200": {
+                        "description": "Levels",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/BrightnessZones/{zone}": {
+            "get": {
+                "summary": "Read one level",
+                "description": "A zone name or Master returns its level as text. A wildcard returns a JSON object of matching zones.",
+                "parameters": [
+                    {
+                        "name": "zone",
+                        "in": "path",
+                        "required": true,
+                        "description": "Zone name, Master, or wildcard",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Level"
+                    },
+                    "404": {
+                        "description": "No such zone"
+                    }
+                }
+            }
+        },
+        "/BrightnessZones/{zone}/{value}": {
+            "get": {
+                "summary": "Set a level",
+                "description": "Sets the level (0-200, 100 = unchanged) and multisyncs it.",
+                "parameters": [
+                    {
+                        "name": "zone",
+                        "in": "path",
+                        "required": true,
+                        "description": "Zone name, Master, or wildcard",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "value",
+                        "in": "path",
+                        "required": true,
+                        "description": "0-200",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 200
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "New level"
+                    },
+                    "400": {
+                        "description": "Bad value"
+                    },
+                    "404": {
+                        "description": "No such zone"
+                    }
+                }
+            }
+        },
+        "/BrightnessZones/{zone}/Fade/{value}/{seconds}": {
+            "get": {
+                "summary": "Fade a level",
+                "parameters": [
+                    {
+                        "name": "zone",
+                        "in": "path",
+                        "required": true,
+                        "description": "Zone name, Master, or wildcard",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "value",
+                        "in": "path",
+                        "required": true,
+                        "description": "End level 0-200",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "seconds",
+                        "in": "path",
+                        "required": true,
+                        "description": "Fade time, decimals allowed",
+                        "schema": {
+                            "type": "number"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Level when the fade started"
+                    }
+                }
+            }
+        },
+        "/BrightnessZones/{zone}/Adjust/{delta}": {
+            "get": {
+                "summary": "Raise or lower a level",
+                "parameters": [
+                    {
+                        "name": "zone",
+                        "in": "path",
+                        "required": true,
+                        "description": "Zone name, Master, or wildcard",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "delta",
+                        "in": "path",
+                        "required": true,
+                        "description": "-200 to 200",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "New level"
+                    }
+                }
+            }
+        },
+        "/BrightnessZoneNames": {
+            "get": {
+                "summary": "List zone names",
+                "description": "Master followed by every zone name, as a JSON array.",
+                "responses": {
+                    "200": {
+                        "description": "Names"
+                    }
+                }
+            }
+        },
+        "/BrightnessZonesConfig": {
+            "get": {
+                "summary": "Read zone definitions",
+                "description": "The zones, excludes, and how their model names were resolved.",
+                "responses": {
+                    "200": {
+                        "description": "Config and resolution"
+                    }
+                }
+            },
+            "post": {
+                "summary": "Replace zone definitions",
+                "description": "Body: {zones:[{name,ranges,models}],excludeRanges,excludeModels}. Saved and applied on the next frame. Zones keep their level when their name is unchanged.",
+                "responses": {
+                    "200": {
+                        "description": "Config and resolution"
+                    },
+                    "400": {
+                        "description": "Invalid definitions, with an error message"
+                    }
+                }
+            }
+        }
+    }
+}

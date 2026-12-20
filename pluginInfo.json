@@ -1,0 +1,36 @@
+{
+    "repoName": "fpp-brightness-zones",
+    "name": "Brightness Zones Plugin for FPP",
+    "author": "Based on fpp-brightness by Daniel Kulp (dkulp)",
+    "description": "Real-time brightness control for separate zones of the display, each with its own level and fades, plus a master level.",
+    "homeURL": "https://github.com/lachi3/fpp-brightness-zones",
+    "srcURL": "https://github.com/lachi3/fpp-brightness-zones.git",
+    "bugURL": "https://github.com/lachi3/fpp-brightness-zones/issues",
+    "iconURL": "https://raw.githubusercontent.com/lachi3/fpp-brightness-zones/master/icon.png",
+    "allowUpdates": 1,
+    "versions": [
+        {
+            "minFPPVersion": "10.0",
+            "maxFPPVersion": "0",
+            "branch": "master",
+            "sha": ""
+        }
+    ],
+    "privacy": {
+        "summary": "Sends zone brightness changes to other FPP players on your network through FPP's MultiSync, only while MultiSync is on. Nothing else leaves this device.",
+        "sends": [
+            {
+                "to": "the other FPP players on your network, via FPP's MultiSync",
+                "what": "zone names and the brightness levels or fades you set",
+                "why": "so remotes that also run this plugin dim their matching zones",
+                "alwaysOn": false
+            }
+        ],
+        "collects": [],
+        "sensors": [],
+        "remoteAccess": "none",
+        "systemChanges": [],
+        "closedCode": false,
+        "other": "Zone definitions (config/plugin.fpp-brightness-zones.json) and the last levels (config/plugin.fpp-brightness-zones-levels.json) are kept under /home/fpp/media and are not removed on uninstall. Levels can also be changed by anything on your network that can reach FPP's API, send MultiSync packets, or publish to FPP's MQTT broker."
+    }
+}
