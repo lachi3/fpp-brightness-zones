@@ -9,6 +9,7 @@
 // its own fade, plus a Master level that scales everything:
 //
 //   channel in zone Z      -> value * Master% * Z%
+//                             (or value * Z% if the zone doesn't follow Master)
 //   channel in no zone     -> value * Master%
 //   excluded channel       -> left alone
 //
@@ -119,6 +120,7 @@ public:
         std::string name;
         std::string rangesSpec;
         std::string modelsSpec;
+        bool followMaster = true; // false: the zone ignores the Master level
         Level level;
         std::vector<Range> channels; // merged, from ranges and models
         uint32_t owned = 0;          // output channels this zone actually controls
@@ -551,7 +553,8 @@ public:
         {
             Json::Value jz = levelJson(z.level);
             jz["name"] = z.name;
-            jz["effective"] = (int)std::lround(masterLevel.value * z.level.value / 100.0);
+            jz["effective"] = (int)std::lround(effectivePct(z));
+            jz["followMaster"] = z.followMaster;
             jz["channels"] = z.owned;
             uint64_t defined = 0;
             for (auto &r : z.channels)
@@ -712,12 +715,18 @@ public:
         return identity;
     }
 
+    // Called with stateLock held. The percentage a zone's channels are scaled by.
+    float effectivePct(const Zone &z) const
+    {
+        return z.followMaster ? masterLevel.value * z.level.value / 100.0f : (float)z.level.value;
+    }
+
     // Called with stateLock held.
     void rebuildMaps()
     {
         masterIdentity = fillMap(masterMap, (float)masterLevel.value);
         for (auto &z : zones)
-            z.identity = fillMap(z.map, masterLevel.value * z.level.value / 100.0f);
+            z.identity = fillMap(z.map, effectivePct(z));
         mapsDirty = false;
     }
 
@@ -895,6 +904,8 @@ public:
                 }
                 zone.rangesSpec = trimSpaces(jstr(z["ranges"]));
                 zone.modelsSpec = trimSpaces(jstr(z["models"]));
+                // Missing (zones saved before the setting existed) means on.
+                zone.followMaster = !z["followMaster"].isBool() || z["followMaster"].asBool();
                 std::vector<Range> parsed;
                 std::string bad;
                 if (!parseRanges(zone.rangesSpec, parsed, bad))
@@ -907,6 +918,7 @@ public:
                 cz["name"] = zone.name;
                 cz["ranges"] = zone.rangesSpec;
                 cz["models"] = zone.modelsSpec;
+                cz["followMaster"] = zone.followMaster;
                 clean["zones"].append(cz);
                 nz.push_back(zone);
             }

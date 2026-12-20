@@ -32,7 +32,7 @@ function bzLevelRow(name, info, isMaster) {
         bzSend(name, this.value);
         setTimeout(function () { delete bzDragging[name]; }, 1500);
     });
-    row.append(label).append($('<td class="w-100"></td>').append(slider)).append(value).append(extra);
+    row.append(label).append($('<td class="bzSliderCell"></td>').append(slider)).append(value).append(extra);
     bzFillRow(row, info, isMaster);
     return row;
 }
@@ -45,7 +45,7 @@ function bzFillRow(row, info, isMaster) {
     }
     var bits = [];
     if (info.fading) bits.push('fading to ' + info.target);
-    if (!isMaster) bits.push('output ' + info.effective + '%');
+    if (!isMaster) bits.push((info.followMaster === false ? 'ignores Master, ' : '') + 'output ' + info.effective + '%');
     bits.push(info.channels + ' ch');
     row.find('.bzExtra').text(bits.join(' \u00b7 '));
     row.toggleClass('table-warning', !isMaster && info.channels == 0 && info.definedChannels > 0);
@@ -83,6 +83,8 @@ function bzZoneEditRow(z) {
     var models = $('<input type="text" class="form-control form-control-sm bzModels" placeholder="e.g. Roof*, Tree">').val(z.models || '');
     models.on('focus', function () { bzLastModelsInput = this; $('#bzModelTarget').text('Adding to: ' + (row.find('.bzName').val() || 'this zone')); });
     row.append($('<td></td>').append(models));
+    var follow = $('<input type="checkbox" class="form-check-input bzFollow" title="Follows Master">').prop('checked', z.followMaster !== false);
+    row.append($('<td class="text-center"></td>').append(follow));
     var btns = $('<td class="text-nowrap"></td>');
     btns.append($('<button type="button" class="btn btn-sm btn-outline-secondary me-1" title="Move up">&uarr;</button>').on('click', function () { row.prev().before(row); }));
     btns.append($('<button type="button" class="btn btn-sm btn-outline-secondary me-1" title="Move down">&darr;</button>').on('click', function () { row.next().after(row); }));
@@ -113,7 +115,8 @@ function bzSaveConfig() {
         cfg.zones.push({
             name: $(this).find('.bzName').val().trim(),
             ranges: $(this).find('.bzRanges').val(),
-            models: $(this).find('.bzModels').val()
+            models: $(this).find('.bzModels').val(),
+            followMaster: $(this).find('.bzFollow').prop('checked')
         });
     });
     $.ajax({
@@ -197,6 +200,8 @@ $(document).ready(function () {
 <style>
 .bzModelScroll { max-height: 14rem; }
 #bzLevels td { vertical-align: middle; }
+#bzLevels .bzSliderCell { width: 45%; min-width: 10rem; }
+#bzLevels .bzExtra { width: 100%; }
 </style>
 
 <div id="global" class="settings">
@@ -204,15 +209,16 @@ $(document).ready(function () {
 
 <div class="container-fluid settingsTable settingsGroupTable">
 <h3>Levels</h3>
-<p>Master scales everything. Each zone's level is applied on top of Master, so a zone at 50 with Master at 80 outputs at 40%. Channels in no zone follow Master alone.</p>
+<p>Master scales everything. Each zone's level is applied on top of Master, so a zone at 50 with Master at 80 outputs at 40%. Channels in no zone follow Master alone. A zone with <b>Follows Master</b> unticked ignores Master and uses its own level only.</p>
 <div class="table-responsive"><table id="bzLevels" class="table table-sm"><tbody></tbody></table></div>
 <div id="bzLevelsNote" class="small text-muted"></div>
 
 <h3 class="mt-4">Zones</h3>
 <p>Define each zone by channel ranges (1-based, comma-separated), by model names, or both. Model names allow <code>*</code> and <code>?</code> wildcards and come from this FPP's Pixel Overlay Models.
-If a channel is in more than one zone, <b>the zone lower in the list wins</b>, so you can put a broad zone first and override parts of it below.</p>
+If a channel is in more than one zone, <b>the zone lower in the list wins</b>, so you can put a broad zone first and override parts of it below.
+Untick <b>Follows Master</b> for a zone that should stay at its own level whatever Master is set to.</p>
 <div class="table-responsive"><table id="bzZones" class="table table-sm">
-<thead><tr><th style="width:20%">Name</th><th style="width:30%">Channel ranges</th><th style="width:35%">Models</th><th></th></tr></thead>
+<thead><tr><th style="width:20%">Name</th><th style="width:28%">Channel ranges</th><th style="width:32%">Models</th><th class="text-center text-nowrap">Follows Master</th><th></th></tr></thead>
 <tbody></tbody></table></div>
 <button type="button" class="buttons btn-outline-secondary" onclick="bzAddZone()">Add Zone</button>
 

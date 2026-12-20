@@ -9,6 +9,7 @@ This plugin keeps one table per zone.
 
 ```
 channel in zone Z    -> value x Master% x Z%
+  (Follows Master off) -> value x Z%
 channel in no zone   -> value x Master%
 excluded channel     -> left alone
 ```
@@ -25,6 +26,10 @@ If a channel is in more than one zone, **the zone lower in the list wins**. A br
 zone such as "Whole Yard" can go first and smaller zones below it override parts
 of it. The page shows how many channels each zone actually controls, and
 highlights a zone that is completely covered by others.
+
+Each zone has a **Follows Master** setting, on by default. Turn it off and the zone
+ignores Master entirely and uses only its own level, e.g. a sign or a flood that
+should stay at full while the rest of the show is dimmed.
 
 Excluded channels and models (for moving head pan and tilt and similar) are never
 dimmed, whatever zone they fall in.
@@ -57,12 +62,14 @@ Zone definitions can also be read and written as JSON at
   "zones": [
     { "name": "Roof", "ranges": "", "models": "Roof*" },
     { "name": "Mega Tree", "ranges": "", "models": "MegaTree" },
-    { "name": "Porch", "ranges": "20001-20600", "models": "" }
+    { "name": "Porch", "ranges": "20001-20600", "models": "", "followMaster": false }
   ],
   "excludeRanges": "",
   "excludeModels": "MovingHead*"
 }
 ```
+
+`followMaster` can be left out; it defaults to `true`.
 
 ## MultiSync
 
@@ -87,10 +94,12 @@ API paths and MQTT topic are different, so nothing clashes.
 Needs FPP 10 or later (it uses FPP's plugin API registration and output range
 snapshot, which the original's current version also needs).
 
-1. Put this folder in a GitHub repo and replace `YOUR-GITHUB-USER` in
-   `pluginInfo.json`.
-2. In FPP, go to Content Setup > Plugin Manager, paste the raw URL of
-   `pluginInfo.json` into the box at the top, and install.
+In FPP, go to Content Setup > Plugin Manager, paste this into the box at the top,
+and install:
+
+```
+https://raw.githubusercontent.com/lachi3/fpp-brightness-zones/master/pluginInfo.json
+```
 
 Or by hand on the FPP: copy the folder to `/home/fpp/media/plugins/fpp-brightness-zones`,
 run `make SRCDIR=/opt/fpp/src` in it, and restart fppd.

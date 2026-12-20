@@ -33,3 +33,4 @@
 
 # Allow linking into plugin dir during development
 .linkOK
+.DS_Store

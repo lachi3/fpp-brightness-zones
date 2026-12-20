@@ -174,7 +174,7 @@
             },
             "post": {
                 "summary": "Replace zone definitions",
-                "description": "Body: {zones:[{name,ranges,models}],excludeRanges,excludeModels}. Saved and applied on the next frame. Zones keep their level when their name is unchanged.",
+                "description": "Body: {zones:[{name,ranges,models,followMaster}],excludeRanges,excludeModels}. followMaster defaults to true; false makes the zone ignore the Master level. Saved and applied on the next frame. Zones keep their level when their name is unchanged.",
                 "responses": {
                     "200": {
                         "description": "Config and resolution"
